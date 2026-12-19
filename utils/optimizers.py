@@ -1,7 +1,7 @@
 from torch.optim.lr_scheduler import SequentialLR, LinearLR, CosineAnnealingLR
 from torch.optim import AdamW
 
-NEW_PARTS = {"qk2", "q_down", "q_up", "k_down", "k_up", "q2_norm", "k2_norm", "lam", "lam_tok", "slot", "reg_token"}
+NEW_PARTS = {"qk2", "q_down", "q_up", "k_down", "k_up", "q2_norm", "k2_norm", "lam", "lam_tok", "slot", "slot_tok", "reg_token"}
 
 def set_freezing(model,level,unfrozen_blocks=None):
     for name, param in model.named_parameters():

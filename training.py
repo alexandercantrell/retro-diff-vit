@@ -56,7 +56,7 @@ def run_name(cfg, args):
     variant = args.variant if args.rank is None else f"{args.variant}-lora{args.rank}"
     if cfg.get("aux_norm"):
         variant += f"-pn{float(cfg['aux_norm']):g}"
-    for key in ("slot", "slot_fixed", "lam_tok"):
+    for key in ("slot", "slot_fixed", "slot_tok", "lam_tok"):
         if cfg.get(key):
             variant += f"-{key}"
     if args.tag:
@@ -107,7 +107,7 @@ def main():
     build_config = dict(name=cfg["model"], img_size=cfg["img_size"], num_classes=NUM_CLASSES[cfg["dataset"]],
                         variant=args.variant, rank=args.rank, lam_init=float(cfg.get('lam_init',0.0)),
                         lam_tok=bool(cfg.get('lam_tok',False)),slot=bool(cfg.get('slot',False)),
-                        slot_fixed=bool(cfg.get('slot_fixed',False)))
+                        slot_fixed=bool(cfg.get('slot_fixed',False)),slot_tok=bool(cfg.get('slot_tok',False)))
     run_dir = args.out_dir / run_name(cfg, args)
     run_dir.mkdir(parents=True, exist_ok=True)
     arm = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
