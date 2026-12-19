@@ -1,0 +1,18 @@
+model: vit_large_patch14_dinov2.lvd142m
+dataset: pets
+img_size: 224
+epochs: 10
+batch_size: 16
+lr:
+  0: 1.0e-3
+  1: 3.0e-5
+  2: 1.0e-5
+lam_lr: 0.1
+lam_init: 0.0
+weight_decay: 0.05
+warmup_frac: 0.05
+num_workers: 8
+aug:
+  auto_augment: rand-m9-mstd0.5-inc1
+  re_prob: 0.25
+  zoom_out: 0.0

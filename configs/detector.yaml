@@ -1,0 +1,6 @@
+vit_small_patch16_224.augreg_in21k_ft_in1k: {block: 6, threshold: 43.9}
+vit_large_patch14_dinov2.lvd142m: {block: 19, threshold: 150.0}
+vit_large_patch14_reg4_dinov2.lvd142m: {block: 19, threshold: 150.0}
+vit_base_patch16_224.augreg_in21k_ft_in1k: {block: 6, threshold: 30.0}
+vit_large_patch16_224.augreg_in21k_ft_in1k: {block: 13, threshold: 95.0}
+vit_large_patch14_clip_quickgelu_224.openai: {block: 12, threshold: 17.5}

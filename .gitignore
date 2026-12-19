@@ -1,0 +1,77 @@
+# ---------------------------------------------------------------
+# Project-specific: nothing large or third-party gets committed.
+# Datasets and model weights must NOT be submitted.
+# ---------------------------------------------------------------
+
+# Datasets (canonical copy lives outside the repo, see README.md)
+data/
+datasets/
+*.tar.gz
+*.zip
+
+# Model checkpoints / weights
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Logs (TensorBoard, generic logs)
+logs/
+runs/
+*.log
+events.out.tfevents.*
+lightning_logs/
+wandb/
+
+# Experiment outputs
+results/
+
+# Personal planning notes
+notes/
+
+
+# ---------------------------------------------------------------
+# Standard Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+.envrc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Test / lint / type-check caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
