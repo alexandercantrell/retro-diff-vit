@@ -29,7 +29,8 @@ per-head lambda) into pretrained timm ViTs, and compare it against LoRA alone an
 ## Environment
 
 Python 3.11, torch 2.14.1, torchvision 0.29.1, timm 1.0.30, scikit-learn 1.9.1, numpy 2.4.6, pyyaml 6.0.3,
-pillow 12.3.0, matplotlib. One 12 GB GPU is enough for every run (ViT-L runs use batch size 16).
+pillow 12.3.0, matplotlib, tqdm. Install with `pip install -r requirements.txt`. One 12 GB GPU is enough for
+every run (ViT-L runs use batch size 16).
 
 Pretrained weights download automatically through timm:
 `vit_small_patch16_224.augreg_in21k_ft_in1k`, `vit_base_patch16_224.augreg_in21k_ft_in1k`,
