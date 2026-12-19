@@ -65,9 +65,9 @@ wget -q http://images.cocodataset.org/annotations/annotations_trainval2017.zip &
 
 **1. Image lists** (already in `eval_sets/`; to recreate them):
 ```bash
-python scripts/make_eval_sets.py                          # 200 images per dataset
-python scripts/make_eval_sets.py --datasets pets --n 3669 # full Pets test set
-python scripts/make_eval_sets.py --datasets coco --n 1000 # COCO, 200 per object-count bin
+python -m scripts.make_eval_sets                          # 200 images per dataset
+python -m scripts.make_eval_sets --datasets pets --n 3669 # full Pets test set
+python -m scripts.make_eval_sets --datasets coco --n 1000 # COCO, 200 per object-count bin
 ```
 
 **2. Training.** One run:
@@ -90,7 +90,7 @@ bash scripts/run_final.sh          # writes runs/final/<run>/
 | Per-token lambda | `--variant diff --rank r --set lam_tok=true` |
 | Norm penalty | add `aux_norm=0.06` to `--set` |
 
-Each run folder holds `config.yaml`, `log.csv` (loss, penalty, accuracy, mean lambda per epoch), `lambdas.npy`,
+Each run folder holds `config.yaml`, `log.csv` (loss, penalty, accuracy, mean lambda per epoch), `lambdas.npy` (diff runs),
 `best.pt` and `results.yaml` (test accuracy). Run names follow
 `{model}_{dataset}_{variant}[-lora{r}][-pn{weight}][-slot][-slot_fixed][-lam_tok]_L{level}_s{seed}`.
 
@@ -109,7 +109,35 @@ python evaluation.py --mode measure --pretrained vit_small_patch16_224.augreg_in
 python evaluation.py --mode sinkmem --runs runs/final/*_pets_baseline_L0_s0 --out-dir results/final_sinkmem
 ```
 
-**5. Figures**:
+**5. Figures** (block profiles, norm histograms, attention strips, model survey; untouched models only):
 ```bash
-python analysis/figures.py --results-dir results/final/artifacts --out-dir results/final/figures --outlier-rings
+python evaluation.py --mode measure --pretrained vit_small_patch16_224.augreg_in21k_ft_in1k vit_base_patch16_224.augreg_in21k_ft_in1k \
+    deit3_small_patch16_224.fb_in1k vit_small_patch14_dinov2.lvd142m vit_large_patch14_dinov2.lvd142m vit_large_patch14_reg4_dinov2.lvd142m \
+    --eval-sets eval_sets/pets_200.json --out-dir results/survey
+python -m analysis.figures --results-dir results/survey/artifacts --out-dir results/survey/figures --outlier-rings
 ```
+
+## References
+
+Methods this project builds on or compares against:
+- T. Ye et al. *Differential Transformer.* ICLR 2025. [arXiv:2410.05258](https://arxiv.org/abs/2410.05258)
+- T. Darcet et al. *Vision Transformers Need Registers.* ICLR 2024. [arXiv:2309.16588](https://arxiv.org/abs/2309.16588)
+- Y. Bondarenko et al. *Quantizable Transformers: Removing Outliers by Helping Attention Heads Do Nothing.* NeurIPS 2023. [arXiv:2306.12929](https://arxiv.org/abs/2306.12929)
+- E. Miller. *Attention Is Off By One.* 2023. [Blog post](https://www.evanmiller.org/attention-is-off-by-one.html)
+- C. Kong et al. *Understanding Differential Transformer Unchains Pretrained Self-Attentions.* NeurIPS 2025. [arXiv:2505.16333](https://arxiv.org/abs/2505.16333)
+- E. Hu et al. *LoRA: Low-Rank Adaptation of Large Language Models.* ICLR 2022. [arXiv:2106.09685](https://arxiv.org/abs/2106.09685)
+- H. Hammoud and B. Ghanem. *DiffCLIP: Differential Attention Meets CLIP.* TMLR 2025. [arXiv:2503.06626](https://arxiv.org/abs/2503.06626)
+
+Pretrained models:
+- A. Steiner et al. *How to Train Your ViT? Data, Augmentation, and Regularization in Vision Transformers.* TMLR 2022 (AugReg). [arXiv:2106.10270](https://arxiv.org/abs/2106.10270)
+- A. Radford et al. *Learning Transferable Visual Models From Natural Language Supervision.* ICML 2021 (CLIP). [arXiv:2103.00020](https://arxiv.org/abs/2103.00020)
+- M. Oquab et al. *DINOv2: Learning Robust Visual Features without Supervision.* TMLR 2024. [arXiv:2304.07193](https://arxiv.org/abs/2304.07193)
+- H. Touvron, M. Cord and H. Jégou. *DeiT III: Revenge of the ViT.* ECCV 2022. [arXiv:2204.07118](https://arxiv.org/abs/2204.07118)
+- R. Wightman. *PyTorch Image Models (timm).* [GitHub](https://github.com/huggingface/pytorch-image-models)
+
+Datasets:
+- O. Parkhi et al. *Cats and Dogs.* CVPR 2012 (Oxford-IIIT Pets).
+- A. Krizhevsky. *Learning Multiple Layers of Features from Tiny Images.* 2009 (CIFAR-100).
+- T.-Y. Lin et al. *Microsoft COCO: Common Objects in Context.* ECCV 2014. [arXiv:1405.0312](https://arxiv.org/abs/1405.0312)
+- J. Howard. *Imagenette.* 2019. [GitHub](https://github.com/fastai/imagenette)
+- Y. Le and X. Yang. *Tiny ImageNet Visual Recognition Challenge.* CS231N, 2015.
