@@ -45,12 +45,20 @@ v2(){
     done
 }
 
+#per token null logit (b + w^T x_i), with the penalty and optionally without
+tok(){
+    for s in 0 1 2; do
+        run --config configs/$1/pets.yaml --variant baseline --rank $2 --seed $s --set epochs=10 lr.0=$3 $PEN slot_tok=true
+        if [ "$4" == nopen ]; then run --config configs/$1/pets.yaml --variant baseline --rank $2 --seed $s --set epochs=10 lr.0=$3 slot_tok=true; fi
+    done
+}
+
 arms augreg_s 32 1e-3
 nopen augreg_s 32 1e-3 slot full
 arms augreg_b 32 1e-3
 nopen augreg_b 32 1e-3
 arms dinov2_l 64 3e-4
-nopen dinov2_l 64 3e-4 full
+nopen dinov2_l 64 3e-4 slot full
 arms augreg_l 64 3e-4
 arms clip_l 64 3e-4
 v2 augreg_s 32 1e-3
@@ -60,6 +68,11 @@ fixed augreg_b 32 1e-3
 fixed dinov2_l 64 3e-4
 fixed augreg_l 64 3e-4
 fixed clip_l 64 3e-4
+tok augreg_s 32 1e-3 nopen
+tok augreg_b 32 1e-3
+tok dinov2_l 64 3e-4 nopen
+tok augreg_l 64 3e-4
+tok clip_l 64 3e-4
 
 #cifar-100, small model only
 for s in 0 1 2; do

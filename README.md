@@ -3,14 +3,15 @@
 Pretrained ViTs put a few high-norm "artifact" tokens on background patches, and the CLS token attends to them
 instead of the object. We retrofit differential attention (a second attention map subtracted with a learned
 per-head lambda) into pretrained timm ViTs, and compare it against LoRA alone and against a softmax with an
-"attend to nothing" slot (learned logit b per head, or b fixed at 0 = softmax +1), with and without a norm penalty.
+"attend to nothing" slot (learned logit b per head, optionally plus a per-token term, or b fixed at 0 = softmax +1),
+with and without a norm penalty.
 
 ## Repository
 
 | Path | What it does |
 |---|---|
 | `models/differential_attention.py` | Differential attention retrofit: second map from a full Q/K copy or LoRA on Q/K; lambda per head (optional per-token lambda, `lam_tok`) |
-| `models/slot_attention.py` | Softmax with an extra zero key / zero value; logit b per head, learned or fixed at 0 |
+| `models/slot_attention.py` | Softmax with an extra zero key / zero value; logit b per head, learned or fixed at 0, optionally + a per-token term (`slot_tok`) |
 | `models/model.py` | `build_model`: timm backbone + diff attention, or LoRA on Q/K (`LoRAQKV`), + optional slot |
 | `utils/losses.py` | Norm penalty: top-5 token norm / median, blocks from the detector block on |
 | `utils/optimizers.py` | Freezing levels L0-L2, parameter groups, warmup + cosine schedule |
@@ -21,6 +22,8 @@ per-head lambda) into pretrained timm ViTs, and compare it against LoRA alone an
 | `training.py` | Train one run from a config + overrides |
 | `evaluation.py` | `--mode measure` (maps, norms, artifact summary), `--mode sinkmem` |
 | `analysis/figures.py` | Attention maps with artifact rings, norm histograms, block profiles |
+| `analysis/quant.py` | 8-bit check: simulated W8A8 post-training quantization (int8 weights per output channel, static per-tensor min-max activation ranges, residual stream included) |
+| `analysis/maps.py` | Poster tables: map scores (share on the pet, IoU, AUROC; Pets and COCO), artifact size, accuracy, 8-bit loss, b and lambda, per model, arm and seed |
 | `scripts/make_eval_sets.py` | Fixed image lists in `eval_sets/` |
 | `scripts/run_final.sh` | Every training run used in the poster |
 | `configs/<model>/<dataset>.yaml` | Per-model settings; `configs/detector.yaml` = detector block and norm threshold per model |
@@ -74,7 +77,7 @@ python -m scripts.make_eval_sets --datasets coco --n 1000 # COCO, 200 per object
 ```bash
 python training.py --config configs/augreg_s/pets.yaml --variant diff --rank 32 --seed 0 --set epochs=10 aux_norm=0.06
 ```
-All runs (98 runs, about 10 h on one 12 GB GPU, about 75 GB of checkpoints):
+All runs (122 runs, about 9 h on one 12 GB GPU, about 83 GB of checkpoints):
 ```bash
 bash scripts/run_final.sh          # writes runs/final/<run>/
 ```
@@ -85,6 +88,7 @@ bash scripts/run_final.sh          # writes runs/final/<run>/
 | LoRA on Q/K | `--variant baseline --rank r` |
 | Learned slot | `--variant baseline --rank r --set slot=true` |
 | Fixed +1 slot (softmax +1) | `--variant baseline --rank r --set slot_fixed=true` |
+| Per-token slot (logit b + w<sup>T</sup>x<sub>i</sub> for token i) | `--variant baseline --rank r --set slot_tok=true` |
 | Diff attention (LoRA second map) | `--variant diff --rank r` |
 | Diff attention (full Q/K copy) | `--variant diff` |
 | Per-token lambda | `--variant diff --rank r --set lam_tok=true` |
@@ -92,7 +96,7 @@ bash scripts/run_final.sh          # writes runs/final/<run>/
 
 Each run folder holds `config.yaml`, `log.csv` (loss, penalty, accuracy, mean lambda per epoch), `lambdas.npy` (diff runs),
 `best.pt` and `results.yaml` (test accuracy). Run names follow
-`{model}_{dataset}_{variant}[-lora{r}][-pn{weight}][-slot][-slot_fixed][-lam_tok]_L{level}_s{seed}`.
+`{model}_{dataset}_{variant}[-lora{r}][-pn{weight}][-slot][-slot_fixed][-slot_tok][-lam_tok]_L{level}_s{seed}`.
 
 **3. Measurement** (attention maps, token norms, artifact summary):
 ```bash
@@ -116,6 +120,13 @@ python evaluation.py --mode measure --pretrained vit_small_patch16_224.augreg_in
     --eval-sets eval_sets/pets_200.json --out-dir results/survey
 python -m analysis.figures --results-dir results/survey/artifacts --out-dir results/survey/figures --outlier-rings
 ```
+
+**6. 8-bit and poster tables** (after steps 2 and 3):
+```bash
+python -m analysis.quant --runs runs/final/*_pets_*   # 8-bit, 3 calibration draws per run: results/final_quant/quant.csv (about 7 h on one GPU)
+python -m analysis.maps                                # results/final/tables.json and tables.txt (CPU, a few minutes)
+```
+IoU uses a threshold on each map relative to its maximum, chosen on half of the test images and scored on the other half.
 
 ## References
 

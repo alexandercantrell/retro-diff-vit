@@ -41,7 +41,7 @@ def artifact_summary(result, detector):
         summary["cls_attn_on_outliers_max"] = per_block.max()
         summary["cls_attn_on_outliers_max_block"] = per_block.argmax()
         summary["cls_attn_on_outliers_after"] = per_block[block + 1:].mean()
-    summary["max_norm_ratio"] = (values.max(axis=1) / np.median(values, axis=1)).mean()
+    summary["max_norm_ratio"] = artifact_size(result["norms"], block)
     summary["cls_norm"] = result["prefix_norms"][block][:, 0].mean()
     summary["patch_median_norm"] = np.median(values)
     summary["patch_max_norm"] = values.max()
@@ -62,3 +62,7 @@ def artifact_summary(result, detector):
         if regs.shape[1] > 1:
             summary["other_regs_norm"] = ((regs.sum(axis=1) - regs[idx, top]) / (regs.shape[1] - 1)).mean()
     return {k: float(v) for k, v in summary.items()}
+
+def artifact_size(norms, block):
+    v = np.asarray(norms)[block].astype(np.float64)
+    return (v.max(axis=1) / np.median(v, axis=1)).mean()
